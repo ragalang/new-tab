@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "newtab-v1";
+const CACHE_NAME = "newtab-botbot";
 
 self.addEventListener("install", event => {
     event.waitUntil(
@@ -36,3 +36,4 @@ self.addEventListener("fetch", event => {
         return cached || await fresh || Response.error();
     })());
 });
+
