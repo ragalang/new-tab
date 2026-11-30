@@ -20,12 +20,113 @@
                 color: white;
             }
         }
+
+        .clock {
+            position: fixed;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .clock-time {
+            font-size: clamp(4rem, 12vw, 8.5rem);
+            font-weight: 600;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .clock-date {
+            margin-top: 0.75rem;
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            font-weight: 400;
+        }
+
+        .links {
+            position: fixed;
+            bottom: 2.5rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem 1.5rem;
+            padding: 0 1rem;
+            font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .links a {
+            color: inherit;
+            text-decoration: none;
+            opacity: 0.55;
+            padding: 0.35rem 0.6rem;
+            border-radius: 0.4rem;
+            transition: opacity 0.15s, background-color 0.15s;
+        }
+
+        .links a:hover,
+        .links a:focus-visible {
+            opacity: 1;
+            background-color: rgb(128 128 128 / 0.15);
+            outline: none;
+        }
     </style>
 </head>
 <body>
     <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
 
+    <div class="clock">
+        <div class="clock-time" id="time"></div>
+        <div class="clock-date" id="date"></div>
+    </div>
+
+    <!-- Quick links: edit, add or remove <a> lines to suit. -->
+    <nav class="links">
+        <a href="https://outlook.cloud.microsoft/mail/">Outlook</a>
+        <a href="https://teams.cloud.microsoft/">Teams</a>
+        <a href="https://mail.google.com/">Gmail</a>
+        <a href="https://calendar.google.com/">Calendar</a>
+        <a href="https://keep.google.com/">Keep</a>
+        <a href="https://www.facebook.com/">Facebook</a>
+        <a href="https://x.com/">X</a>
+        <a href="https://www.reddit.com/">Reddit</a>
+        <a href="https://www.youtube.com/">YouTube</a>
+    </nav>
+
     <script>
+        const timeEl = document.getElementById("time");
+        const dateEl = document.getElementById("date");
+
+        // Like the Windows lock screen: locale-aware time without the AM/PM marker.
+        const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+        const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+        let timer;
+        function tick() {
+            const now = new Date();
+            timeEl.textContent = timeFormat.formatToParts(now)
+                .filter(part => part.type !== "dayPeriod")
+                .map(part => part.value)
+                .join("")
+                .trim();
+            dateEl.textContent = dateFormat.format(now);
+
+            // Schedule the next update right at the start of the next minute.
+            clearTimeout(timer);
+            timer = setTimeout(tick, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+        }
+
+        // Timers are throttled in background tabs, so refresh when the tab is shown again.
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) tick();
+        });
+
+        tick();
+
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker
                 .register("./service-worker.js")
