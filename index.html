@@ -91,14 +91,68 @@
                 padding: 0.3rem 0.35rem;
             }
         }
+
+        .top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .cal {
+            font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+            font-size: 1.07rem;
+            font-variant-numeric: tabular-nums;
+            user-select: none;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 2em);
+            row-gap: 0;
+        }
+
+        .cal-grid span {
+            line-height: 1.7em;
+            opacity: 0.55;
+        }
+
+        .cal-grid .dow {
+            opacity: 0.4;
+            font-size: 0.95rem;
+        }
+
+        /* Weekends: dimmer than weekdays, keeping everything monochrome. */
+        .cal-grid .weekend {
+            opacity: 0.3;
+        }
+
+        .cal-grid .dow.weekend {
+            opacity: 0.22;
+        }
+
+        .cal-grid .today {
+            opacity: 1;
+            font-weight: 700;
+        }
+
+        /* The calendar is desktop-only; phones show just the date and time. */
+        @media (max-width: 700px) {
+            .cal { display: none; }
+        }
     </style>
 </head>
 <body>
     <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
 
     <div class="clock">
-        <div class="clock-date" id="date"></div>
-        <div class="clock-time" id="time"></div>
+        <div class="top">
+            <div class="datetime">
+                <div class="clock-date" id="date"></div>
+                <div class="clock-time" id="time"></div>
+            </div>
+            <div class="cal" id="cal"></div>
+        </div>
 
         <!-- Quick links: edit, add or remove <a> lines to suit. -->
         <nav class="links">
@@ -125,6 +179,34 @@
         const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
         const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "long", day: "numeric" });
 
+        // Month grid with today highlighted (desktop only; hidden on phones by CSS).
+        const calEl = document.getElementById("cal");
+        let calRenderedFor = "";
+        function renderCalendar(now) {
+            const key = now.toDateString();
+            if (key === calRenderedFor) return;
+            calRenderedFor = key;
+
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstWeekday = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const isWeekend = column => column === 0 || column === 6;
+            let html = '<div class="cal-grid">';
+            html += ["S", "M", "T", "W", "T", "F", "S"]
+                .map((d, column) => '<span class="dow' + (isWeekend(column) ? " weekend" : "") + '">' + d + "</span>")
+                .join("");
+            html += "<span></span>".repeat(firstWeekday);
+            for (let day = 1; day <= daysInMonth; day++) {
+                const classes = [];
+                if (isWeekend((firstWeekday + day - 1) % 7)) classes.push("weekend");
+                if (day === now.getDate()) classes.push("today");
+                html += '<span class="' + classes.join(" ") + '">' + day + "</span>";
+            }
+            calEl.innerHTML = html + "</div>";
+        }
+
         let timer;
         function tick() {
             const now = new Date();
@@ -134,6 +216,7 @@
                 .join("")
                 .trim();
             dateEl.textContent = dateFormat.format(now);
+            renderCalendar(now);
 
             // Schedule the next update right at the start of the next minute.
             clearTimeout(timer);
