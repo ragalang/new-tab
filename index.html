@@ -25,11 +25,16 @@
 
         .clock {
             position: fixed;
-            top: 38%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            top: 40%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
             text-align: center;
             font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+        }
+
+        .clock-time,
+        .clock-date {
             user-select: none;
             white-space: nowrap;
         }
@@ -48,10 +53,7 @@
         }
 
         .links {
-            position: fixed;
-            bottom: 2.5rem;
-            left: 0;
-            right: 0;
+            margin-top: 3rem;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -97,21 +99,22 @@
     <div class="clock">
         <div class="clock-time" id="time"></div>
         <div class="clock-date" id="date"></div>
-    </div>
 
-    <!-- Quick links: edit, add or remove <a> lines to suit. -->
-    <nav class="links">
-        <a href="https://outlook.cloud.microsoft/mail/">Outlook</a>
-        <a href="https://teams.cloud.microsoft/">Teams</a>
-        <a href="https://github.com/">GitHub</a>
-        <a href="https://mail.google.com/">Gmail</a>
-        <a href="https://calendar.google.com/">Calendar</a>
-        <a href="https://keep.google.com/">Keep</a>
-        <a href="https://www.facebook.com/">Facebook</a>
-        <a href="https://x.com/">Twitter</a>
-        <a href="https://www.reddit.com/">Reddit</a>
-        <a href="https://www.youtube.com/">YouTube</a>
-    </nav>
+        <!-- Quick links: edit, add or remove <a> lines to suit. -->
+        <nav class="links">
+            <a href="https://outlook.cloud.microsoft/mail/">Outlook</a>
+            <a href="https://teams.cloud.microsoft/">Teams</a>
+            <a href="https://onedrive.cloud.microsoft/">OneDrive</a>
+            <a href="https://github.com/">GitHub</a>
+            <a href="https://mail.google.com/">Gmail</a>
+            <a href="https://calendar.google.com/">Calendar</a>
+            <a href="https://keep.google.com/">Keep</a>
+            <a href="https://www.facebook.com/">Facebook</a>
+            <a href="https://x.com/">Twitter</a>
+            <a href="https://www.reddit.com/">Reddit</a>
+            <a href="https://www.youtube.com/">YouTube</a>
+        </nav>
+    </div>
 
     <script>
         const timeEl = document.getElementById("time");
