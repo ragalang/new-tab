@@ -53,10 +53,10 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 0.5rem 1.5rem;
+            gap: 0.25rem 0.75rem;
             padding: 0 1rem;
             font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
 
         .links a {
@@ -73,6 +73,18 @@
             opacity: 1;
             background-color: rgb(128 128 128 / 0.15);
             outline: none;
+        }
+
+        /* Narrow screens: tighter spacing and slightly smaller text so the links wrap less. */
+        @media (max-width: 700px) {
+            .links {
+                gap: 0.25rem 0.3rem;
+                font-size: 0.875rem;
+            }
+
+            .links a {
+                padding: 0.3rem 0.35rem;
+            }
         }
     </style>
 </head>
