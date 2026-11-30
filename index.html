@@ -47,13 +47,13 @@
         }
 
         .clock-date {
-            margin-top: 0.75rem;
+            margin-bottom: 0.5rem;
             font-size: clamp(1.1rem, 2.5vw, 1.6rem);
             font-weight: 400;
         }
 
         .links {
-            margin-top: 3rem;
+            margin-top: 2rem;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -97,8 +97,8 @@
     <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
 
     <div class="clock">
-        <div class="clock-time" id="time"></div>
         <div class="clock-date" id="date"></div>
+        <div class="clock-time" id="time"></div>
 
         <!-- Quick links: edit, add or remove <a> lines to suit. -->
         <nav class="links">
@@ -123,7 +123,7 @@
 
         // Like the Windows lock screen: locale-aware time without the AM/PM marker.
         const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-        const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+        const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "long", day: "numeric" });
 
         let timer;
         function tick() {
