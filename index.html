@@ -96,19 +96,19 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 3rem;
+            gap: 2rem;
         }
 
         .cal {
             font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-            font-size: 1.07rem;
+            font-size: 0.84rem;
             font-variant-numeric: tabular-nums;
             user-select: none;
         }
 
         .cal-grid {
             display: grid;
-            grid-template-columns: repeat(7, 2em);
+            grid-template-columns: repeat(7, 2.4em);
             row-gap: 0;
         }
 
@@ -119,7 +119,7 @@
 
         .cal-grid .dow {
             opacity: 0.4;
-            font-size: 0.95rem;
+            font-size: 0.75rem;
         }
 
         /* Weekends: dimmer than weekdays, keeping everything monochrome. */
@@ -131,9 +131,21 @@
             opacity: 0.22;
         }
 
+        /* Days from the previous and next month, filling out the fixed six-week grid. */
+        .cal-grid .other {
+            opacity: 0.15;
+        }
+
         .cal-grid .today {
             opacity: 1;
             font-weight: 700;
+        }
+
+        /* Desktop: the big clock font has extra space above the digits, so pull the date closer. */
+        @media (min-width: 701px) {
+            .clock-date {
+                margin-bottom: -0.5rem;
+            }
         }
 
         /* The calendar is desktop-only; phones show just the date and time. */
@@ -191,18 +203,29 @@
             const month = now.getMonth();
             const firstWeekday = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
 
             const isWeekend = column => column === 0 || column === 6;
             let html = '<div class="cal-grid">';
             html += ["S", "M", "T", "W", "T", "F", "S"]
                 .map((d, column) => '<span class="dow' + (isWeekend(column) ? " weekend" : "") + '">' + d + "</span>")
                 .join("");
-            html += "<span></span>".repeat(firstWeekday);
-            for (let day = 1; day <= daysInMonth; day++) {
+            // Always six weeks (42 days), like phone calendar widgets, so the height never changes.
+            for (let cell = 0; cell < 42; cell++) {
+                const day = cell - firstWeekday + 1;
                 const classes = [];
-                if (isWeekend((firstWeekday + day - 1) % 7)) classes.push("weekend");
-                if (day === now.getDate()) classes.push("today");
-                html += '<span class="' + classes.join(" ") + '">' + day + "</span>";
+                let label = day;
+                if (day < 1) {
+                    label = daysInPrevMonth + day;
+                    classes.push("other");
+                } else if (day > daysInMonth) {
+                    label = day - daysInMonth;
+                    classes.push("other");
+                } else {
+                    if (isWeekend(cell % 7)) classes.push("weekend");
+                    if (day === now.getDate()) classes.push("today");
+                }
+                html += '<span class="' + classes.join(" ") + '">' + label + "</span>";
             }
             calEl.innerHTML = html + "</div>";
         }
