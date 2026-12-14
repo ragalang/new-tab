@@ -52,6 +52,50 @@
             font-weight: 400;
         }
 
+        /* Same width as the icon rows. */
+        .search {
+            width: min(30.65rem, 100vw - 2rem);
+            margin: 2rem auto 0;
+            position: relative;
+        }
+
+        .search input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 0;
+            border-radius: 0.6rem;
+            outline: none;
+            background-color: rgb(128 128 128 / 0.25);
+            color: color-mix(in srgb, currentColor 70%, transparent);
+            font: inherit;
+            font-size: 1rem;
+        }
+
+        .search input::placeholder {
+            color: inherit;
+            opacity: 0.5;
+        }
+
+        /* The dim rest of a matching link's name, drawn over the box right after the typed text. */
+        .search-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            white-space: pre;
+            pointer-events: none;
+        }
+
+        .search-hint span:first-child {
+            visibility: hidden;
+        }
+
+        .search-hint span:last-child {
+            opacity: 0.35;
+        }
+
         /* Sixteen icons in two equal rows of eight. */
         .links {
             margin-top: 2rem;
@@ -146,6 +190,19 @@
             }
         }
 
+        /* Short screens, like a phone held sideways: center everything, and scroll if it still doesn't fit. */
+        @media (max-height: 450px) {
+            .clock {
+                top: 0;
+                bottom: 0;
+                transform: none;
+                display: flex;
+                flex-direction: column;
+                justify-content: safe center;
+                overflow-y: auto;
+            }
+        }
+
         /* The calendar is desktop-only; phones show just the date and time. */
         @media (max-width: 700px) {
             .cal { display: none; }
@@ -163,6 +220,13 @@
             </div>
             <div class="cal" id="cal"></div>
         </div>
+
+        <!-- Completes the quick links below, opens typed addresses, and searches Google for anything else. -->
+        <form class="search" id="search" action="https://www.google.com/search">
+            <input name="q" type="text" placeholder="Search" aria-label="Search Google or type an address"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <div class="search-hint" aria-hidden="true"><span></span><span></span></div>
+        </form>
 
         <!-- Quick links: one <a> per site, each with an inline SVG logo filled with currentColor.
              Logos: Simple Icons (CC0; Outlook/Teams from v11, OpenAI from v15); OneDrive from selfh.st/icons (CC BY 4.0);
@@ -235,6 +299,60 @@
             }
             calEl.innerHTML = html + "</div>";
         }
+
+        // Returns a URL if the text looks like an address ("github.com/foo", "localhost:3000"), otherwise null.
+        function toAddress(text) {
+            if (/^https?:\/\/\S+$/i.test(text)) return text;
+            if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]\S*)?$/i.test(text)) return "http://" + text;
+            if (/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(text)) return "https://" + text;
+            return null;
+        }
+
+        function isValidUrl(url) {
+            try {
+                new URL(url);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        const searchEl = document.getElementById("search");
+        const searchInput = searchEl.elements.q;
+        const [hintTyped, hintRest] = searchEl.querySelectorAll(".search-hint span");
+        const links = [...document.querySelectorAll(".links a")];
+        let suggested = null;
+
+        // Suggest the first quick link whose name starts with the typed text. Deleting drops the
+        // suggestion, like an address bar, and so does a trailing space ("you " searches for "you").
+        // A full name opens its link even with a trailing space, since phone keyboards often add one.
+        searchInput.addEventListener("input", event => {
+            const typed = searchInput.value;
+            const deleting = (event.inputType || "").startsWith("delete");
+            suggested = typed && !deleting && !/\s$/.test(typed)
+                ? links.find(link => link.title.toLowerCase().startsWith(typed.toLowerCase())) || null
+                : null;
+            hintTyped.textContent = suggested ? typed : "";
+            hintRest.textContent = suggested ? suggested.title.slice(typed.length) : "";
+        });
+
+        // Tab fills in the suggestion; with nothing left to fill in, it moves focus as usual.
+        searchInput.addEventListener("keydown", event => {
+            if (event.key !== "Tab" || event.shiftKey || !hintRest.textContent) return;
+            event.preventDefault();
+            searchInput.value = suggested.title;
+            hintTyped.textContent = hintRest.textContent = "";
+        });
+
+        searchEl.addEventListener("submit", event => {
+            const text = searchInput.value.trim();
+            const link = suggested || links.find(link => link.title.toLowerCase() === text.toLowerCase());
+            let address = link ? link.href : toAddress(text);
+            // Search instead if the browser would reject the address, e.g. "example.com:99999".
+            if (address && !isValidUrl(address)) address = null;
+            if (!text || address) event.preventDefault();
+            if (address) location.href = address;
+        });
 
         let timer;
         function tick() {
